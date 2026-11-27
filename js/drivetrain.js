@@ -107,6 +107,13 @@ const STEER = {
   roll: 0.015,     // rolling resistance on carpet, as a share of the weight
   friction: 2,     // N per m/s of wheel speed, all four modules: gears and bearings
 };
+// The wanted velocity reaches the modules as a setpoint that moves toward it no faster than the
+// tires can push the robot (this share of their grip, mu g), as the teams' setpoint generators do:
+// a sharp change of direction at speed carves an arc, the modules sweeping round with the
+// setpoint, instead of the wheels snapping to the new heading and the robot skidding sideways on
+// them until it stopped before it could go the new way (a 90-degree turn at full speed: 90% of
+// the new speed in 0.77 s, sliding for the first 0.3 of it, tools/drivelab.mjs)
+const SETPOINT_GRIP = 0.9;
 export class SwerveDrive {
   // drive: the robot's Drivetrain (its motors, gearing, tires); pts: the modules' [x, z] from the
   // robot's center (x forward, z to its right)
@@ -115,11 +122,12 @@ export class SwerveDrive {
     this.pts = pts;
     this.steerRate = 0.85 * (drive.mo.free / STEER.ratio);
     this.modules = pts.map(() => ({ angle: 0, rate: 0, w: 0, I: 0, slip: false }));
+    this.set = [0, 0];  // the velocity setpoint (field frame)
     this.V = 12.4;      // the battery's voltage
     this.current = 0;   // the drive's battery current (A)
   }
 
-  reset() { for (const m of this.modules) Object.assign(m, { angle: 0, rate: 0, w: 0, I: 0, slip: false }); }
+  reset() { for (const m of this.modules) Object.assign(m, { angle: 0, rate: 0, w: 0, I: 0, slip: false }); this.set = [0, 0]; }
 
   // the motor's torque at the wheel at wheel speed w, flat out (dir +1 forward, -1 back) at battery
   // V, within the stator and supply limits
@@ -144,6 +152,14 @@ export class SwerveDrive {
     // robot frame (x forward, z right) <-> field: forward is (cos yaw, -sin yaw)
     const toField = (x, z) => [x * c + z * s, -x * s + z * c];
     const toRobot = (x, z) => [x * c - z * s, x * s + z * c];
+    {
+      const S = this.set, step = SETPOINT_GRIP * d.mu * GRAVITY * dt;
+      let dx = vx - S[0], dz = vz - S[1];
+      const h = Math.hypot(dx, dz);
+      if (h > step) { dx *= step / h; dz *= step / h; }
+      S[0] += dx; S[1] += dz;
+      vx = S[0]; vz = S[1];
+    }
     const [rvx, rvz] = toRobot(vx, vz);
     // the modules steer toward their targets
     const want = [];
