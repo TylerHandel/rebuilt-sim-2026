@@ -17,6 +17,18 @@ const NO_ROBOT_GROUPS = groups(GROUP.BALL, GROUP.STATIC | GROUP.TERRAIN | GROUP.
 const HELD_GROUPS = groups(GROUP.HELD, GROUP.STATIC | GROUP.TERRAIN | GROUP.BALL);
 const IN_ROBOT_QUERY = groups(GROUP.BALL, GROUP.ROBOT);
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
+// Squashed FUEL on the FIELD: at most this many drawn so at once (the deepest dents first). A contact
+// the physics pushed on it with at least DENT_F (N) is drawn: the foam's dent there (foamDent) is
+// then 1.5 mm, about the least that shows.
+const SQ_MAX = 320;
+const DENT_F = 11;
+// how far a FUEL's foam gives (m, at one contact) pushed with F (N): the plate test's curve (js
+// constants.js FUEL: F(x) = k0 xc (e^(x / xc) - 1) squeezed x between two plates), each of its two
+// contacts denting half of x; the most drawn, 0.6 R (as js/mech/physical.js draws a mechanism's)
+export function foamDent(F) {
+  const k0 = FUEL.springRate0, xc = FUEL.stiffen;
+  return F > 0 ? Math.min(R * 0.6, (xc / 2) * Math.log(1 + F / (k0 * xc))) : 0;
+}
 const LIFT = { x: 0, y: 0, z: 0 };
 
 export class FuelManager {
@@ -30,22 +42,47 @@ export class FuelManager {
     this.chute = { blue: [], red: [] };
 
     const geo = new THREE.SphereGeometry(R, 16, 12);
-    // (its glossy skin, and the foam under it where it's worn through: fuelSkin.js)
+    // (its glossy skin, and the foam under it where it's worn through: fuelSkin.js; each one's wear,
+    // b.dmg, drawn as torn patches where it was worn: dmg [damage, x, y, z] per instance,
+    // fuelDamage.js wearSlot)
     const mat = fuelMaterial();
-    // (FUEL a physical robot's mechanisms press are drawn flattened there: b.squash, physical.js;
-    // each one's wear, b.dmg, drawn as torn patches where it was worn: dmg [damage, x, y, z] per
-    // instance, fuelDamage.js wearSlot)
-    const sk = squashable(geo, mat, FUEL.total, R, true);
-    this.touch = sk.touch;
+    const sk = squashable(geo, mat, FUEL.total, R, true, false);
     this.dmgAttr = sk.dmg;
     this.carryWear = null; // (each FUEL's wear to start the next match with, by id: js/wearStore.js; none: new FUEL)
-    this.squashed = new Set();
     this.mesh = new THREE.InstancedMesh(geo, mat, FUEL.total);
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     scene.add(this.mesh);
+    // The squeezed ones, drawn flattened where they're pressed (fuelSkin.js squashable: up to four
+    // patches each, the deepest), by a finer mesh of their own (a dent of a few mm is lost between a
+    // 16 x 12 sphere's vertices, 3 cm apart; 32 x 24's are 1.5 cm; js/graphics.js sets it per preset,
+    // twice the round ones' segments): only those, out of the round ones' mesh while they're
+    // squeezed (drawSquashed). What presses them: a physical robot's mechanisms (b.squash,
+    // physical.js: its rollers, surfaces and the FUEL in its ball path on each other) and, on the
+    // FIELD, whatever the physics pushed them with (b.csq, _contactDents: walls, the carpet, robots,
+    // other FUEL), each patch as deep as the foam gives under that push.
+    const sgeo = new THREE.SphereGeometry(R, 32, 24);
+    const smat = fuelMaterial();
+    const ssk = squashable(sgeo, smat, SQ_MAX, R, true);
+    this.sqTouch = ssk.touch;
+    this.sqDmg = ssk.dmg;
+    this.sqMesh = new THREE.InstancedMesh(sgeo, smat, SQ_MAX);
+    this.sqMesh.castShadow = true;
+    this.sqMesh.receiveShadow = true;
+    this.sqMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.sqMesh.frustumCulled = false;
+    this.sqMesh.count = 0;
+    scene.add(this.sqMesh);
+    // (sync's: which are squeezed, sqN of them, and their patches in their own frames, 16 floats each)
+    this.sqIds = new Int32Array(FUEL.total);
+    this.sqPatch = new Float32Array(16 * FUEL.total);
+    this.sqN = 0;
+    this._hid = { ids: new Int32Array(SQ_MAX), m: new Float32Array(16 * SQ_MAX), n: 0 };
+    this._csq = new Set(); // (the FUEL with field contacts' dents, b.csq)
+    this._csqShown = false;
+    this.byCol = new Map(); // (collider handle -> its FUEL)
     // a soft dark spot on the carpet under each FUEL near it (fuelSkin.js contactShadows): one
     // draw call for all of them
     this.blobs = contactShadows(FUEL.total, R);
@@ -69,6 +106,7 @@ export class FuelManager {
         body,
       );
       body.setEnabled(false);
+      this.byCol.set(col.handle, this.balls.length);
       this.balls.push({
         id: i, body, col, state: 'off',
         pos: new THREE.Vector3(0, -10, 0), quat: new THREE.Quaternion(),
@@ -253,7 +291,71 @@ export class FuelManager {
     }
   }
 
+  // Draw the FIELD's FUEL dented where the physics pushes on them (fuel.js only draws this: the
+  // physics runs as it always has). Each FUEL's collider reports its contacts pushed harder than
+  // DENT_F (Rapier's contact force events); main.js and the physics thread ask for it, the headless
+  // tools don't.
+  enableContactDents() {
+    if (this.physics.events) return;
+    this.physics.events = new RAPIER.EventQueue(true);
+    for (const b of this.balls) {
+      b.col.setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS);
+      b.col.setContactForceEventThreshold(DENT_F);
+    }
+  }
+  // after a step: each FUEL pressed hard enough, its dents (b.csq: [nx, ny, nz, w] per patch, the
+  // world normal from its center toward the contact and the patch's distance from the center), the
+  // deepest four, gathered over the steps since the last drawing (a bounce's one-step push is drawn
+  // for a frame); a sleeping one's stay as they were (it's at rest as it was pressed)
+  _contactDents(dt) {
+    const q = this.physics.events;
+    if (!q) return;
+    if (this._csqShown) {
+      for (const b of this._csq) if (b.state !== 'field' || !b.body.isSleeping()) { b.csq = null; this._csq.delete(b); }
+      this._csqShown = false;
+    }
+    const world = this.physics.world, balls = this.balls;
+    const dent = (b, nx, ny, nz, d) => {
+      const w = R - d - 0.001, p = b.csq || (b.csq = []);
+      if (p.length < 4) p.push([nx, ny, nz, w]);
+      else {
+        let k = 0;
+        for (let j = 1; j < 4; j++) if (p[j][3] > p[k][3]) k = j;
+        if (p[k][3] > w) p[k] = [nx, ny, nz, w];
+      }
+      this._csq.add(b);
+    };
+    q.drainContactForceEvents((e) => {
+      const i1 = this.byCol.get(e.collider1()), i2 = this.byCol.get(e.collider2());
+      if (i1 !== undefined && i2 !== undefined) {
+        // FUEL on FUEL: along their centers, each dented by the push between them
+        const d = foamDent(e.totalForceMagnitude());
+        if (d < 0.0015) return;
+        const b1 = balls[i1], b2 = balls[i2], p1 = b1.body.translation(), p2 = b2.body.translation();
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z, l = Math.hypot(dx, dy, dz) || 1;
+        dent(b1, dx / l, dy / l, dz / l, d);
+        dent(b2, -dx / l, -dy / l, -dz / l, d);
+        return;
+      }
+      const b = balls[i1 ?? i2];
+      if (!b) return;
+      const other = world.getCollider(i1 !== undefined ? e.collider2() : e.collider1());
+      if (!other) return;
+      // against anything else (the carpet, a wall, a robot): each of the pair's manifolds (a face of
+      // the field's mesh, say), its normal and how hard it pushed over the step
+      world.contactPair(b.col, other, (m, flipped) => {
+        let J = 0;
+        for (let i = 0, n = m.numContacts(); i < n; i++) J += m.contactImpulse(i);
+        const d = foamDent(J / dt);
+        if (d < 0.0015) return;
+        const nv = m.normal(), s = flipped ? -1 : 1;
+        dent(b, s * nv.x, s * nv.y, s * nv.z, d);
+      });
+    });
+  }
+
   postStep(dt, t) {
+    this._contactDents(dt);
     for (const b of this.balls) {
       if (b.state !== 'field') continue;
       const body = b.body;
@@ -424,28 +526,27 @@ export class FuelManager {
         mesh.setMatrixAt(b.id, HIDDEN);
       }
     }
-    // the squeezed ones flattened where they're pressed (each patch's normal into the ball's own
-    // frame, as it's drawn turned), the rest round again
-    const tc = this.touch, qi = new THREE.Quaternion(), nv = new THREE.Vector3();
-    let dirty = false;
-    for (const b of this.squashed) if (!b.squash || b.state !== 'field') {
-      for (const a of tc) a.array.set([0, 1, 0, 1], 4 * b.id);
-      this.squashed.delete(b);
-      dirty = true;
-    }
+    // the squeezed ones: which, and their patches (a mechanism's, b.squash, and the field's, b.csq:
+    // the deepest four) with each patch's normal in the ball's own frame, as it's drawn turned
+    const qi = new THREE.Quaternion(), nv = new THREE.Vector3(), P = this.sqPatch;
+    let k = 0;
     for (const b of this.balls) {
-      if (!b.squash || b.state !== 'field') continue;
+      if (b.state !== 'field' || (!b.squash && !b.csq)) continue;
+      let list = b.squash && b.csq ? [...b.squash, ...b.csq] : b.squash || b.csq;
+      if (list.length > 4) list = list.slice().sort((p, q) => p[3] - q[3]).slice(0, 4);
       qi.copy(b.quat).invert();
-      tc.forEach((a, j) => {
-        const p = b.squash[j];
-        if (!p) { a.array.set([0, 1, 0, 1], 4 * b.id); return; }
+      const o = 16 * k;
+      for (let j = 0; j < 4; j++) {
+        const p = list[j];
+        if (!p) { P[o + 4 * j] = 0; P[o + 4 * j + 1] = 1; P[o + 4 * j + 2] = 0; P[o + 4 * j + 3] = 1; continue; } // (no patch: a plane beyond the ball)
         nv.set(p[0], p[1], p[2]).applyQuaternion(qi);
-        a.array.set([nv.x, nv.y, nv.z, p[3]], 4 * b.id);
-      });
-      this.squashed.add(b);
-      dirty = true;
+        P[o + 4 * j] = nv.x; P[o + 4 * j + 1] = nv.y; P[o + 4 * j + 2] = nv.z; P[o + 4 * j + 3] = p[3];
+      }
+      this.sqIds[k++] = b.id;
     }
-    if (dirty) for (const a of tc) a.needsUpdate = true;
+    this.sqN = k;
+    this._csqShown = true;
+    this.sqMesh.count = 0; // (drawSquashed puts them in)
     // wear (b.dmg): only the ones that changed
     const da = this.dmgAttr.array;
     let dd = false;
@@ -465,9 +566,49 @@ export class FuelManager {
     mesh.instanceMatrix.needsUpdate = true;
   }
 
-  // the contact shadows from where the FUEL are drawn (after sync, or the physics thread's state)
+  // the contact shadows from where the FUEL are drawn (after sync, or the physics thread's state),
+  // then the squeezed ones moved to their own mesh
   drawShadows() {
+    this._unhide();
     this.blobs.place(this.mesh.instanceMatrix.array);
+    this.drawSquashed();
+  }
+  // (the ones drawSquashed left out of the round ones' mesh back, unless they've been put somewhere since)
+  _unhide() {
+    const main = this.mesh.instanceMatrix.array, H = this._hid;
+    for (let i = 0; i < H.n; i++) {
+      const o = 16 * H.ids[i];
+      if (main[o] === 0 && main[o + 1] === 0 && main[o + 2] === 0 && main[o + 5] === 0 && main[o + 10] === 0) main.set(H.m.subarray(16 * i, 16 * i + 16), o);
+    }
+    H.n = 0;
+  }
+
+  // The squeezed FUEL (sync's sqIds and sqPatch, or the physics thread's) drawn by their finer mesh,
+  // flattened, where the round ones' mesh has them now (its matrices, as sync or the physics
+  // thread's in-between put them), and left out of that one (until the next frame's drawing, _unhide).
+  drawSquashed() {
+    this._unhide();
+    const main = this.mesh.instanceMatrix.array, sq = this.sqMesh.instanceMatrix.array, H = this._hid;
+    const hidden = (o) => main[o] === 0 && main[o + 1] === 0 && main[o + 2] === 0 && main[o + 5] === 0 && main[o + 10] === 0;
+    const dm = this.dmgAttr.array, sd = this.sqDmg.array, T = this.sqTouch.map((a) => a.array);
+    let k = 0;
+    for (let i = 0; i < this.sqN && k < SQ_MAX; i++) {
+      const id = this.sqIds[i], o = 16 * id;
+      if (hidden(o)) continue;
+      sq.set(main.subarray(o, o + 16), 16 * k);
+      H.m.set(main.subarray(o, o + 16), 16 * k);
+      H.ids[k] = id;
+      main.set(HIDDEN.elements, o);
+      for (let j = 0; j < 4; j++) T[j].set(this.sqPatch.subarray(16 * i + 4 * j, 16 * i + 4 * j + 4), 4 * k);
+      sd.set(dm.subarray(4 * id, 4 * id + 4), 4 * k);
+      k++;
+    }
+    H.n = k;
+    this.sqMesh.count = k;
+    this.sqMesh.instanceMatrix.needsUpdate = true;
+    for (const a of this.sqTouch) a.needsUpdate = true;
+    this.sqDmg.needsUpdate = true;
+    this.mesh.instanceMatrix.needsUpdate = true;
   }
 
   // how many are worn (b.dmg over 0.1), badly (over 0.5) and broken

@@ -282,13 +282,15 @@ export class PhysicalRobot {
   // through a wall or a floor), the four deepest; the rest round again. b.squash: [nx, ny, nz, w]
   // per patch, the normal (world) from the FUEL's center toward the contact and the patch's
   // distance from it: the FUEL's own dent is all of the squeeze against something hard, part of it
-  // against a tread that gives (a roller's, the net's: half, about)
+  // against a tread that gives (a roller's, the net's: half, about), its share against another FUEL
+  // (Mechanism.step's dents: half each)
   _squash(near) {
     const byBody = new Map(near.map((b) => [b.body, b])), R = FUEL.radius, now = new Set();
     for (const c of [...this.path.dents, ...(this.shooter ? this.shooter.dents : [])]) {
       const b = byBody.get(c.ball);
-      if (!b || c.wheel.name === 'FUEL' || !(c.depth > 0.0005)) continue;
-      const d = Math.min(R * 0.6, c.wheel.tread < Infinity ? c.depth / 2 : c.depth);
+      if (!b) continue;
+      const d = Math.min(R * 0.6, c.wheel.name !== 'FUEL' && c.wheel.tread < Infinity ? c.depth / 2 : c.depth);
+      if (!(d >= 0.0015)) continue; // (about the least that shows, as the FIELD's: js/fuel.js DENT_F)
       if (!now.has(b)) { now.add(b); b.squash = []; }
       b.squash.push([-c.n[0], -c.n[1], -c.n[2], R - d - 0.001]); // (a hair short of the face, so the flat doesn't flicker through it)
     }

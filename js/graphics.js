@@ -214,6 +214,15 @@ export class Graphics {
       for (const [k, a] of Object.entries(old.attributes)) if (a.isInstancedBufferAttribute) geo.setAttribute(k, a);
       old.dispose();
       this.fuel.mesh.geometry = geo;
+      // (the squeezed ones' finer mesh, js/fuel.js sqMesh: twice as fine, 24 segments at least, so a
+      // few mm of dent shows)
+      const sq = this.fuel.sqMesh;
+      if (sq) {
+        const seg = Math.max(24, 2 * p.fuelSeg), og = sq.geometry, g2 = new THREE.SphereGeometry(R, seg, Math.round(seg * 0.75));
+        for (const [k, a] of Object.entries(og.attributes)) if (a.isInstancedBufferAttribute) g2.setAttribute(k, a);
+        og.dispose();
+        sq.geometry = g2;
+      }
     }
     // robots built from here on skip their CAD parts on Lowest (window.__gfxNoCad, robotModels.js)
     window.__gfxNoCad = !p.cad;

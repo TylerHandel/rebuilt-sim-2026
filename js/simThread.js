@@ -76,10 +76,11 @@ export class SimThread {
       if (u.ai && d.ai) u.ai.label = d.ai.label;
     });
     for (const a of [BLUE, RED]) { assign(game.hps[a], s.hps[a]); game.hps[a].syncVisual(); }
-    // the FUEL: drawn where the worker has them (its FuelManager.sync's matrices and dents)
+    // the FUEL: drawn where the worker has them (its FuelManager.sync's matrices and dents: which
+    // are squeezed and their patches, drawn by fuel.drawSquashed)
     fuel.mesh.instanceMatrix.array.set(s.fuel.inst);
     fuel.mesh.instanceMatrix.needsUpdate = true;
-    fuel.touch.forEach((a, j) => { a.array.set(s.fuel.touch[j]); a.needsUpdate = true; });
+    fuel.sqIds.set(s.fuel.sqIds); fuel.sqPatch.set(s.fuel.sqPatch); fuel.sqN = s.fuel.sqIds.length;
     fuel.dmgAttr.array.set(s.fuel.dmg); fuel.dmgAttr.needsUpdate = true;
     for (const a of [BLUE, RED]) if (fuel.chute[a].length !== s.fuel.chute[a]) fuel.chute[a] = new Array(s.fuel.chute[a]).fill(null);
     for (const [type, d] of s.events) onEvent(type, d);

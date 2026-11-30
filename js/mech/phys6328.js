@@ -316,6 +316,8 @@ export class Physical6328 extends PhysicalRobot {
   // the arm's turn from the CAD's pose (rad) and the hood's, for drawing them
   armTurn() { return intakeRot(this.armDeg); }
   hoodTurn() { return hoodRot(this.hoodDeg); }
+  // the intake roller's speed about the robot's z (rad/s, its shaft's: negative runs it inward), for drawing it
+  intakeSpin() { return this.t.roller.omega; }
   // how far out the hopper's front is (m)
   extNow() { return slideExt(this.armDeg); }
   // about how fast a FUEL leaves at the drum's speed now (m/s; tools/mechlab6328.mjs shooter)

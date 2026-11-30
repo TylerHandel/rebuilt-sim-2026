@@ -58,8 +58,10 @@ export function fuelMaterial() {
 // as the damage grows, on the side it was worn, each with a torn edge (a lip, the skin's thickness, and a pale rim of
 // stretched skin); inside, the foam: grayer, duller yellow, rough, no clearcoat, pitted with open
 // cells. Past DAMAGE.broken a chunk is torn out: a cap of the ball pushed in to a ragged bowl.
-export function squashable(geo, mat, n, r, damage = false) {
-  const touch = [0, 1, 2, 3].map((j) => {
+// squash: false for a mesh of round FUEL only (the wear, no patches: the field's, whose squeezed
+// ones are drawn by a finer mesh of their own, fuel.js).
+export function squashable(geo, mat, n, r, damage = false, squash = true) {
+  const touch = !squash ? [] : [0, 1, 2, 3].map((j) => {
     const a = new THREE.InstancedBufferAttribute(new Float32Array(4 * n), 4);
     for (let i = 0; i < n; i++) { a.array[4 * i + 1] = 1; a.array[4 * i + 3] = 1; }
     a.setUsage(THREE.DynamicDrawUsage);
@@ -97,7 +99,7 @@ if (fd >= ${B}) {
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-attribute vec4 touch0; attribute vec4 touch1; attribute vec4 touch2; attribute vec4 touch3;
+${squash ? 'attribute vec4 touch0; attribute vec4 touch1; attribute vec4 touch2; attribute vec4 touch3;' : ''}
 ${damage ? 'attribute vec4 fdmg; varying vec3 vFObj; varying vec2 vFDmg; varying vec3 vFW; varying vec4 vFC;' : ''}
 void squash(vec4 c, inout vec3 p, inout vec3 nrm) {
   float k = 0.01 + 1.2 * max(0.0, ${R} - c.w); // blend band: wider for a deeper squash
@@ -112,8 +114,8 @@ void squash(vec4 c, inout vec3 p, inout vec3 nrm) {
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
 vec3 sqP = position;
 ${damage ? crater : ''}
-squash(touch0, sqP, objectNormal); squash(touch1, sqP, objectNormal);
-squash(touch2, sqP, objectNormal); squash(touch3, sqP, objectNormal);`)
+${squash ? `squash(touch0, sqP, objectNormal); squash(touch1, sqP, objectNormal);
+squash(touch2, sqP, objectNormal); squash(touch3, sqP, objectNormal);` : ''}`)
       .replace('#include <begin_vertex>', 'vec3 transformed = sqP;');
     if (!damage) return;
     sh.fragmentShader = sh.fragmentShader
@@ -210,7 +212,7 @@ if (vFDmg.x > 0.001) {
 material.clearcoat *= 1.0 - fDm;
 #endif`);
   };
-  mat.customProgramCacheKey = () => 'fuel' + (damage ? 'd' : '');
+  mat.customProgramCacheKey = () => 'fuel' + (damage ? 'd' : '') + (squash ? 's' : '');
   return { touch, dmg };
 }
 

@@ -98,6 +98,7 @@ merger.track(field.group);
 const cutaway = new WallCutaway(renderer, field);
 cutaway.register(field.group);
 const fuel = new FuelManager(physics, scene, field);
+fuel.enableContactDents(); // (drawn dented where the physics pushes them)
 // graphics presets (js/graphics.js); the Lowest one leaves the field CAD out
 // the arena round the field: stands, crowd, trusses, screens (js/venue.js; drawn only)
 const venue = new Venue(scene);

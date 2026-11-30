@@ -1867,6 +1867,8 @@ export class Robot {
       // (a physical arm's own turn from its CAD pose, rad: 1678's, 8793's)
       armTurn: this.phys?.armTurn?.(),
       floorSpin: this.phys?.floorSpin?.(),
+      // (a physical intake roller's own speed, rad/s about the robot's z: 6328's)
+      intakeSpin: this.phys?.intakeSpin?.(),
       // (a physical floor's lift and hood's turn from their CAD poses, rad: 581's)
       floorTurn: this.phys?.floorTurn?.(),
       hoodTurn: this.phys?.hoodTurn?.(),

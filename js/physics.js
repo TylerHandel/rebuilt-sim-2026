@@ -38,6 +38,7 @@ export class Physics {
     this.armsBottom = Infinity; // the lowest arm's underside
     this.underArm = [];        // { collider, top, under }
     this.armSolverGroups = ((GROUP.TRENCH_ARM & 0xffff) << 16) | 0xffff;
+    this.events = null; // (a RAPIER.EventQueue when something reads the step's contact forces)
     this.underSolverGroups = (0xffff0000 | (0xffff & ~GROUP.TRENCH_ARM)) >>> 0;
   }
 
@@ -52,7 +53,8 @@ export class Physics {
         u.collider.setSolverGroups(under ? this.underSolverGroups : 0xffffffff);
       }
     }
-    this.world.step();
+    // (events: the contact forces the FUEL's dents are drawn from, js/fuel.js enableContactDents)
+    this.world.step(this.events || undefined);
   }
 
   // collider (a robot's frame) passes under a TRENCH arm untouched while top() (the highest it

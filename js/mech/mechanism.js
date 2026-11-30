@@ -763,8 +763,8 @@ export class Mechanism {
     // (what the FUEL push back on the frame with: added up as Rapier would add each push, below)
     const reaction = this.body && this.body.isDynamic() ? new Reaction(this.body, fr0) : null;
     const seen = new Map(); // the step's contacts (the firmest of each wheel and FUEL), for drawing and tests
-    // (and every contact of its last substep, each FUEL's dent against a wheel or a surface: where
-    // a FUEL is drawn flattened, js/mech/physical.js)
+    // (and every contact of its last substep, each FUEL's dent against a wheel, a surface or another
+    // FUEL (its own share of the squeeze): where a FUEL is drawn flattened, js/mech/physical.js)
     this.dents = [];
     for (let k = 0; k < n; k++) {
       // (sub-stepped, the FUEL move on through the step with the robot's motion in them: carried, the
@@ -776,7 +776,15 @@ export class Mechanism {
       this._solve(C, h, fr, reaction, fr.w);
       if (n > 1) for (const st of S.values()) st.c = add(st.c, mul(st.v, h));
       for (const ct of C) {
-        if (ct.st2) continue;
+        // (FUEL pressed on FUEL: each dented half the squeeze, where they touch: n points from the
+        // second into the first, so each one's dent faces the other. Drawn only)
+        if (ct.st2) {
+          if (k === n - 1) {
+            this.dents.push({ wheel: OTHER_FUEL.wh, ball: ct.st.b, depth: ct.depth / 2, n: ct.n });
+            this.dents.push({ wheel: OTHER_FUEL.wh, ball: ct.st2.b, depth: ct.depth / 2, n: [-ct.n[0], -ct.n[1], -ct.n[2]] });
+          }
+          continue;
+        }
         const key = ct.W1.wh, m = seen.get(key) || new Map();
         seen.set(key, m);
         const was = m.get(ct.st.b);

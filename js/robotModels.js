@@ -3446,8 +3446,11 @@ function build581(cfg, alliance) {
   const N = NET_581, net = hopperNet(root, { x0: N.topX, x1: N.frontX + S581.slide[0], x1Out: N.frontX, xFixed: N.topX, hw: N.hw, y: N.topY + 0.004, yFront: N.frontY + 0.004, NX: 16, NZ: 32, slack: { sag: N.bulge } });
   const xb = L / 2 + BUMPER_T, zc = BUMPER_Y1 + 0.006;
   const anim = (st, dt) => {
-    // the slide: wherever the intake is, or further out while the load holds the hopper open
-    const s = Math.max(st.intakeDeploy, st.hopperDeploy);
+    // the slide: where the intake is on its racks (js/mech/phys581.js: intakeDeploy is ext / SLIDE.out,
+    // as its colliders are placed, js/robot.js _stepTopColliders). Only the one input: the native
+    // app poses a rig's parts by adding each input's own move, so the max of two (the slide moved by
+    // hopperDeploy too, which follows the same ext) drew it out twice as far there
+    const s = st.intakeDeploy;
     slide.position.set((1 - s) * S581.slide[0], (1 - s) * S581.slide[1], 0);
     // the kicker hangs straight down; coming in, the bumper pushes it forward and up: as little as
     // it takes for its bottom edge to clear the bumper's face or its top
@@ -3550,7 +3553,8 @@ function build1114(cfg, alliance) {
     for (const g of elevSpin) g.rotation.z += g.userData.sign * st.feeding * dt * 60;
     flySpin.rotation.z -= Math.min(60, (st.flywheel || 0) / 0.0402) * dt * 0.4;
     for (const g of hoodSpin) g.rotation.z += Math.min(60, (st.flywheel || 0) / 0.0198) * dt * 0.3;
-    const s = Math.max(st.intakeDeploy, st.hopperDeploy);
+    // (where the box is on its racks, js/mech/phys1114.js: ext / SLIDE.out. The one input, as 581's)
+    const s = st.intakeDeploy;
     slide.position.set((1 - s) * S1114.slide[0], (1 - s) * S1114.slide[1], 0);
     // the kicker hangs straight down; coming in, the bumper swings it forward and up (to its stop)
     const px = S1114.kicker[0] + slide.position.x, py = S1114.kicker[1] + slide.position.y, K = S1114.kickerLen;
@@ -3730,6 +3734,9 @@ function look6328(m, intake = false) {
 // The final intake's roller, bash bar, static bottom roller and ramp (newer than the export:
 // js/mech/r6328.js INTAKE), the static walls and the net (Champs; the export has the roof they ran
 // before it) are drawn.
+// (6328's intake roller drawn turning at this fraction of its shaft's speed: ~300 rad/s at 13 V,
+// drawn ~12 rad/s, slow enough that its seams are seen going round, not strobing)
+const ROLLER_PACE_6328 = 0.04;
 function build6328(cfg, alliance) {
   const root = new THREE.Group();
   const L = cfg.frame.length, W = cfg.frame.width, bay = cfg.bay;
@@ -3754,7 +3761,18 @@ function build6328(cfg, alliance) {
   arm.add(armDrawn);
   const I = INTAKE_6328, rel = ([x, y]) => [x - PIVOT_6328[0], y - PIVOT_6328[1]];
   // (the roller silicone-sleeved, the bash bar and toe bar powder-coated, the ramp WCP SRPP)
-  cylZ(I.roller.r, I.roller.width, roller, arm, ...rel(I.roller.at), 0, 18);
+  // The roller turns as its shaft does in the physics (st.intakeSpin, rad/s: js/mech/phys6328.js;
+  // compacting too, CompactingCommands running it 1.2 s as the slam comes up), at a pace the eye can
+  // follow, with the sleeve's seams along it so the turning shows
+  const rollerSpin = new THREE.Group();
+  rollerSpin.position.set(...rel(I.roller.at), 0);
+  arm.add(rollerSpin);
+  cylZ(I.roller.r, I.roller.width, roller, rollerSpin, 0, 0, 0, 18);
+  const seam = std(0x8a8d92, 0.6, 0.0);
+  for (let k = 0; k < 3; k++) {
+    const a = (k * 2 * Math.PI) / 3, sm = bx(0.003, 0.007, I.roller.width - 0.004, seam, rollerSpin, Math.cos(a) * (I.roller.r + 0.0008), Math.sin(a) * (I.roller.r + 0.0008), 0);
+    sm.rotation.z = a;
+  }
   cylZ(I.bash.r, I.bash.width, blue, arm, ...rel(I.bash.at), 0, 14);
   cylZ(I.toe.r, I.toe.width, blue, arm, ...rel(I.toe.at), 0, 10);
   {
@@ -3782,8 +3800,10 @@ function build6328(cfg, alliance) {
   const N = NET_6328, extLen = cfg.storage.extLen;
   const net = hopperNet(root, { x0: N.backX, x1: N.frontX, x1Out: N.frontX + extLen, xFixed: N.backX, hw: N.hw, y: N.backY + 0.004, yFront: N.frontY + 0.004, NX: 16, NZ: 30 });
   const stowed = (I.up - I.cad) * Math.PI / 180, down = (I.down - I.cad) * Math.PI / 180;
-  const anim = (st) => {
+  const anim = (st, dt = 0) => {
     arm.rotation.z = st.armTurn ?? stowed + (down - stowed) * st.intakeDeploy;
+    // (its shaft's own speed where the physics has it; otherwise as it's run: 13 V in, -6 V out)
+    rollerSpin.rotation.z += (st.intakeSpin ?? -300 * (st.intakeSpeed || 0)) * ROLLER_PACE_6328 * dt;
     const ext = st.hopperDeploy * extLen;
     slide.position.x = ext;
     hood.rotation.z = st.hoodTurn ?? 0;
