@@ -1,0 +1,752 @@
+{
+ "name": "2026-11-02T02-23-14-fix3-final",
+ "threads": 16,
+ "jobs": 12,
+ "commit": "74e8d50",
+ "strategy": "scorer",
+ "skill": "champs",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "env": {
+  "SIM_RUNNER_LOOP": "1"
+ },
+ "minutes": 8.962483333333333,
+ "summary": "robot  matches  avg pts  avg FUEL  avg launched  avg passes  fouls  W-L-T\n2910        24    513.0     510.5         642.9       120.6      0  22-2-0\n4414         8    470.8     470.8         723.9       164.3      4  0-8-0\n1678         8    442.6     432.6         605.5       127.0      0  2-6-0\n341          8    193.9     185.1         390.5       164.8      0  0-8-0",
+ "results": [
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 4,
+   "ok": {
+    "robot": "2910",
+    "pts": 574,
+    "fuel": 574,
+    "launched": 738,
+    "passes": 132,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 211,
+    "fuel": 201,
+    "launched": 408,
+    "passes": 155,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 574,
+    "fuel": 574,
+    "launched": 738,
+    "passes": 132,
+    "fouls": []
+   },
+   "s": 213.607
+  },
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 3,
+   "ok": {
+    "robot": "2910",
+    "pts": 473,
+    "fuel": 473,
+    "launched": 658,
+    "passes": 151,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 154,
+    "fuel": 144,
+    "launched": 315,
+    "passes": 130,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 473,
+    "fuel": 473,
+    "launched": 658,
+    "passes": 151,
+    "fouls": []
+   },
+   "s": 218.228
+  },
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 1,
+   "ok": {
+    "robot": "2910",
+    "pts": 522,
+    "fuel": 522,
+    "launched": 682,
+    "passes": 144,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 211,
+    "fuel": 201,
+    "launched": 394,
+    "passes": 164,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 522,
+    "fuel": 522,
+    "launched": 682,
+    "passes": 144,
+    "fouls": []
+   },
+   "s": 224.595
+  },
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 2,
+   "ok": {
+    "robot": "2910",
+    "pts": 525,
+    "fuel": 525,
+    "launched": 713,
+    "passes": 164,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 205,
+    "fuel": 195,
+    "launched": 392,
+    "passes": 164,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 525,
+    "fuel": 525,
+    "launched": 713,
+    "passes": 164,
+    "fouls": []
+   },
+   "s": 224.984
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 5,
+   "ok": {
+    "robot": "2910",
+    "pts": 489,
+    "fuel": 489,
+    "launched": 617,
+    "passes": 120,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 359,
+    "fuel": 349,
+    "launched": 560,
+    "passes": 131,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 489,
+    "fuel": 489,
+    "launched": 617,
+    "passes": 120,
+    "fouls": []
+   },
+   "s": 257.59
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 4,
+   "ok": {
+    "robot": "2910",
+    "pts": 479,
+    "fuel": 479,
+    "launched": 584,
+    "passes": 112,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 413,
+    "fuel": 403,
+    "launched": 608,
+    "passes": 147,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 479,
+    "fuel": 479,
+    "launched": 584,
+    "passes": 112,
+    "fouls": []
+   },
+   "s": 263.734
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 6,
+   "ok": {
+    "robot": "2910",
+    "pts": 498,
+    "fuel": 498,
+    "launched": 628,
+    "passes": 111,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 418,
+    "fuel": 408,
+    "launched": 549,
+    "passes": 108,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 498,
+    "fuel": 498,
+    "launched": 628,
+    "passes": 111,
+    "fouls": []
+   },
+   "s": 265.002
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 3,
+   "ok": {
+    "robot": "2910",
+    "pts": 475,
+    "fuel": 475,
+    "launched": 574,
+    "passes": 93,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 532,
+    "fuel": 522,
+    "launched": 646,
+    "passes": 101,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 475,
+    "fuel": 475,
+    "launched": 574,
+    "passes": 93,
+    "fouls": []
+   },
+   "s": 272.915
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 1,
+   "ok": {
+    "robot": "2910",
+    "pts": 482,
+    "fuel": 482,
+    "launched": 613,
+    "passes": 121,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 403,
+    "fuel": 393,
+    "launched": 609,
+    "passes": 161,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 482,
+    "fuel": 482,
+    "launched": 613,
+    "passes": 121,
+    "fouls": []
+   },
+   "s": 277.73
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 7,
+   "ok": {
+    "robot": "2910",
+    "pts": 415,
+    "fuel": 415,
+    "launched": 519,
+    "passes": 104,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 533,
+    "fuel": 523,
+    "launched": 682,
+    "passes": 133,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 415,
+    "fuel": 415,
+    "launched": 519,
+    "passes": 104,
+    "fouls": []
+   },
+   "s": 278.783
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 2,
+   "ok": {
+    "robot": "2910",
+    "pts": 532,
+    "fuel": 532,
+    "launched": 635,
+    "passes": 105,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 444,
+    "fuel": 434,
+    "launched": 594,
+    "passes": 130,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 532,
+    "fuel": 532,
+    "launched": 635,
+    "passes": 105,
+    "fouls": []
+   },
+   "s": 282.254
+  },
+  {
+   "a": "1678",
+   "b": "2910",
+   "seed": 8,
+   "ok": {
+    "robot": "2910",
+    "pts": 515,
+    "fuel": 515,
+    "launched": 641,
+    "passes": 125,
+    "fouls": []
+   },
+   "A": {
+    "robot": "1678",
+    "pts": 439,
+    "fuel": 429,
+    "launched": 596,
+    "passes": 105,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 515,
+    "fuel": 515,
+    "launched": 641,
+    "passes": 125,
+    "fouls": []
+   },
+   "s": 283.523
+  },
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 5,
+   "ok": {
+    "robot": "2910",
+    "pts": 501,
+    "fuel": 501,
+    "launched": 697,
+    "passes": 193,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 190,
+    "fuel": 180,
+    "launched": 363,
+    "passes": 137,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 501,
+    "fuel": 501,
+    "launched": 697,
+    "passes": 193,
+    "fouls": []
+   },
+   "s": 218.801
+  },
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 6,
+   "ok": {
+    "robot": "2910",
+    "pts": 504,
+    "fuel": 504,
+    "launched": 622,
+    "passes": 105,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 199,
+    "fuel": 199,
+    "launched": 417,
+    "passes": 193,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 504,
+    "fuel": 504,
+    "launched": 622,
+    "passes": 105,
+    "fouls": []
+   },
+   "s": 217.444
+  },
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 8,
+   "ok": {
+    "robot": "2910",
+    "pts": 560,
+    "fuel": 560,
+    "launched": 707,
+    "passes": 133,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 162,
+    "fuel": 152,
+    "launched": 395,
+    "passes": 187,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 560,
+    "fuel": 560,
+    "launched": 707,
+    "passes": 133,
+    "fouls": []
+   },
+   "s": 219.968
+  },
+  {
+   "a": "341",
+   "b": "2910",
+   "seed": 7,
+   "ok": {
+    "robot": "2910",
+    "pts": 527,
+    "fuel": 527,
+    "launched": 656,
+    "passes": 114,
+    "fouls": []
+   },
+   "A": {
+    "robot": "341",
+    "pts": 219,
+    "fuel": 209,
+    "launched": 440,
+    "passes": 188,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 527,
+    "fuel": 527,
+    "launched": 656,
+    "passes": 114,
+    "fouls": []
+   },
+   "s": 223.522
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 3,
+   "ok": {
+    "robot": "2910",
+    "pts": 512,
+    "fuel": 512,
+    "launched": 644,
+    "passes": 117,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 462,
+    "fuel": 462,
+    "launched": 684,
+    "passes": 173,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 512,
+    "fuel": 512,
+    "launched": 644,
+    "passes": 117,
+    "fouls": []
+   },
+   "s": 252.13
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 6,
+   "ok": {
+    "robot": "2910",
+    "pts": 543,
+    "fuel": 543,
+    "launched": 652,
+    "passes": 108,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 461,
+    "fuel": 461,
+    "launched": 712,
+    "passes": 190,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 543,
+    "fuel": 543,
+    "launched": 652,
+    "passes": 108,
+    "fouls": []
+   },
+   "s": 244.923
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 2,
+   "ok": {
+    "robot": "2910",
+    "pts": 562,
+    "fuel": 532,
+    "launched": 618,
+    "passes": 82,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 452,
+    "fuel": 452,
+    "launched": 759,
+    "passes": 174,
+    "fouls": [
+     "G407",
+     "G407"
+    ]
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 562,
+    "fuel": 532,
+    "launched": 618,
+    "passes": 82,
+    "fouls": []
+   },
+   "s": 263.274
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 1,
+   "ok": {
+    "robot": "2910",
+    "pts": 519,
+    "fuel": 519,
+    "launched": 674,
+    "passes": 133,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 485,
+    "fuel": 485,
+    "launched": 734,
+    "passes": 163,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 519,
+    "fuel": 519,
+    "launched": 674,
+    "passes": 133,
+    "fouls": []
+   },
+   "s": 273.895
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 8,
+   "ok": {
+    "robot": "2910",
+    "pts": 525,
+    "fuel": 525,
+    "launched": 615,
+    "passes": 66,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 511,
+    "fuel": 511,
+    "launched": 762,
+    "passes": 182,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 525,
+    "fuel": 525,
+    "launched": 615,
+    "passes": 66,
+    "fouls": []
+   },
+   "s": 248.829
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 4,
+   "ok": {
+    "robot": "2910",
+    "pts": 558,
+    "fuel": 558,
+    "launched": 649,
+    "passes": 95,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 503,
+    "fuel": 503,
+    "launched": 745,
+    "passes": 140,
+    "fouls": []
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 558,
+    "fuel": 558,
+    "launched": 649,
+    "passes": 95,
+    "fouls": []
+   },
+   "s": 260.214
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 5,
+   "ok": {
+    "robot": "2910",
+    "pts": 470,
+    "fuel": 455,
+    "launched": 615,
+    "passes": 146,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 426,
+    "fuel": 426,
+    "launched": 621,
+    "passes": 90,
+    "fouls": [
+     "G407"
+    ]
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 470,
+    "fuel": 455,
+    "launched": 615,
+    "passes": 146,
+    "fouls": []
+   },
+   "s": 255.91
+  },
+  {
+   "a": "4414",
+   "b": "2910",
+   "seed": 7,
+   "ok": {
+    "robot": "2910",
+    "pts": 552,
+    "fuel": 537,
+    "launched": 679,
+    "passes": 121,
+    "fouls": []
+   },
+   "A": {
+    "robot": "4414",
+    "pts": 466,
+    "fuel": 466,
+    "launched": 774,
+    "passes": 202,
+    "fouls": [
+     "G407"
+    ]
+   },
+   "B": {
+    "robot": "2910",
+    "pts": 552,
+    "fuel": 537,
+    "launched": 679,
+    "passes": 121,
+    "fouls": []
+   },
+   "s": 255.473
+  }
+ ]
+}
